@@ -31,7 +31,7 @@ public sealed partial class UsageCard : UserControl
         DateTimeOffset now)
     {
         limit = limit.AsOf(now);
-        _cardKey = CollapsedCardSelection.KeyOf(provider, limit);
+        _cardKey = UsageCardSelection.KeyOf(provider, limit);
         _isCollapsed = SettingsService.CollapsedUsageCards.Contains(_cardKey);
         UsagePace pace = UsagePace.For(limit, now);
         CultureInfo culture = CultureInfo.CurrentCulture;
@@ -40,6 +40,9 @@ public sealed partial class UsageCard : UserControl
         ResetText.Text = limit.ResetsAt is { } resetsAt
             ? $"Resets {UsageFormatter.ResetTime(resetsAt, now, TimeZoneInfo.Local, culture)}"
             : string.Empty;
+        ResetNotificationButton.Visibility = limit.ResetsAt is null ? Visibility.Collapsed : Visibility.Visible;
+        ResetNotificationButton.IsChecked = SettingsService.ResetNotifications.Contains(_cardKey);
+        UpdateNotificationButtonDescription();
         OverageText.Text = UsageFormatter.Overage(limit.Overage);
         OverageText.Visibility = OverageText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -65,10 +68,31 @@ public sealed partial class UsageCard : UserControl
     private void HeaderButton_Click(object sender, RoutedEventArgs e)
     {
         _isCollapsed = !_isCollapsed;
-        SettingsService.CollapsedUsageCards = CollapsedCardSelection.Set(
+        SettingsService.CollapsedUsageCards = UsageCardSelection.Set(
             SettingsService.CollapsedUsageCards, _cardKey, _isCollapsed);
         RenderCollapsedState();
         CollapsedChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ResetNotificationButton_Click(object sender, RoutedEventArgs e)
+    {
+        bool enabled = ResetNotificationButton.IsChecked == true;
+        SettingsService.ResetNotifications = UsageCardSelection.Set(
+            SettingsService.ResetNotifications, _cardKey, enabled);
+        ResetNotificationService.Update();
+        UpdateNotificationButtonDescription();
+    }
+
+    private void UpdateNotificationButtonDescription()
+    {
+        bool enabled = ResetNotificationButton.IsChecked == true;
+        string action = enabled ? "Turn off" : "Turn on";
+        AutomationProperties.SetName(
+            ResetNotificationButton,
+            $"{action} reset notification for {TitleText.Text}");
+        ToolTipService.SetToolTip(
+            ResetNotificationButton,
+            enabled ? "Don't notify when this resets" : "Notify when this resets");
     }
 
     private void RenderCollapsedState()

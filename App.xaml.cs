@@ -82,13 +82,21 @@ public partial class App : Application
 
         InitializeTrayIcon();
 
+        ResetNotificationService.Register(_dispatcher, () =>
+        {
+            if (!_isExiting)
+            {
+                ShowFlyout();
+            }
+        });
+
         // The tray icon shows the numbers, so they refresh in the background, flyout open or not.
         // Detection also lets the tray menu list just the services that are set up.
         Usage = new UsageRefresher(_dispatcher);
         Usage.Start();
 
-        // First run: show where the app lives instead of launching into silence.
-        if (!SettingsService.HasLaunchedBefore)
+        // Show where the app lives on first run, or open it if Windows launched us for a toast click.
+        if (!SettingsService.HasLaunchedBefore || ResetNotificationService.WasLaunchedByNotification)
         {
             SettingsService.HasLaunchedBefore = true;
             ShowFlyout();
@@ -328,6 +336,7 @@ public partial class App : Application
         }
 
         ReleaseUsageIcon();
+        ResetNotificationService.Unregister();
 
         _showWait?.Unregister(null);
         _showEvent?.Dispose();

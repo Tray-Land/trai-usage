@@ -198,5 +198,25 @@ public sealed partial class SettingsPage : Page
         ShowStartupState(await StartupService.SetEnabledAsync(StartupToggle.IsOn));
     }
 
+    private async void TestNotificationButton_Click(object sender, RoutedEventArgs e)
+    {
+        TestNotificationButton.IsEnabled = false;
+        TestNotificationStatus.IsOpen = false;
+        try
+        {
+            bool sent = await ResetNotificationService.SendTestAsync();
+            TestNotificationStatus.Severity = sent ? InfoBarSeverity.Success : InfoBarSeverity.Warning;
+            TestNotificationStatus.Title = sent ? "Test notification sent" : "Couldn't send a test notification";
+            TestNotificationStatus.Message = sent
+                ? "If no banner appeared, check Notification Center, banner settings, and Do not disturb."
+                : "Check Windows notification settings and run Trai Usage without administrator privileges.";
+            TestNotificationStatus.IsOpen = true;
+        }
+        finally
+        {
+            TestNotificationButton.IsEnabled = true;
+        }
+    }
+
     private void BackButton_Click(object sender, RoutedEventArgs e) => _goBack();
 }

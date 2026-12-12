@@ -42,8 +42,15 @@ internal static class SettingsService
     /// <summary>Usage cards the user has collapsed in the flyout.</summary>
     public static IReadOnlyList<string> CollapsedUsageCards
     {
-        get => CollapsedCardSelection.Parse(Get<string?>(nameof(CollapsedUsageCards), null));
-        set => Set(nameof(CollapsedUsageCards), CollapsedCardSelection.Format(value));
+        get => UsageCardSelection.Parse(Get<string?>(nameof(CollapsedUsageCards), null));
+        set => Set(nameof(CollapsedUsageCards), UsageCardSelection.Format(value));
+    }
+
+    /// <summary>Usage windows that should show a toast when they reset.</summary>
+    public static IReadOnlyList<string> ResetNotifications
+    {
+        get => UsageCardSelection.Parse(Get<string?>(nameof(ResetNotifications), null));
+        set => Set(nameof(ResetNotifications), UsageCardSelection.Format(value));
     }
 
     public static T? GetJson<T>(string key, JsonTypeInfo<T> typeInfo)

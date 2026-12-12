@@ -36,16 +36,17 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!--  Title, reset time, and collapse control stay visible.  -->
+            <!--  Title, reset time, notification toggle, and collapse control stay visible.  -->
             <Grid Padding="10,8,10,8" ColumnSpacing="4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <Button
                     x:Name="HeaderButton"
-                    Grid.ColumnSpan="3"
+                    Grid.ColumnSpan="4"
                     Padding="4"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
@@ -67,9 +68,24 @@
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     IsHitTestVisible="False"
                     Style="{StaticResource CaptionTextBlockStyle}" />
+                <ToggleButton
+                    x:Name="ResetNotificationButton"
+                    Grid.Column="2"
+                    Width="24"
+                    Height="24"
+                    Padding="0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Notify when this limit resets"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Click="ResetNotificationButton_Click"
+                    CornerRadius="4"
+                    Visibility="Collapsed">
+                    <FontIcon FontSize="12" Glyph="&#xEA8F;" />
+                </ToggleButton>
                 <FontIcon
                     x:Name="CollapseIcon"
-                    Grid.Column="2"
+                    Grid.Column="3"
                     VerticalAlignment="Center"
                     FontSize="10"
                     Glyph="&#xE70E;"

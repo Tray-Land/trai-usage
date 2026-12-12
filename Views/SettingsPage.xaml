@@ -175,6 +175,27 @@
                         TextWrapping="Wrap" />
                 </StackPanel>
 
+                <StackPanel
+                    Padding="14,12"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Spacing="6">
+                    <TextBlock Text="Reset notifications" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="Try a Windows notification without waiting for a usage reset."
+                        TextWrapping="Wrap" />
+                    <Button
+                        x:Name="TestNotificationButton"
+                        Click="TestNotificationButton_Click"
+                        Content="Send test notification" />
+                </StackPanel>
+
+                <InfoBar x:Name="TestNotificationStatus" IsClosable="True" />
+
                 <TextBlock
                     Margin="2,8,2,0"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"

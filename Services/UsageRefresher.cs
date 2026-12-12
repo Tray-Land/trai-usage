@@ -93,6 +93,7 @@ internal sealed class UsageRefresher
 
             Problem = failures.Count > 0 ? failures[0] : null;
             IReadOnlyList<UsageReport> reports = UsageProviders.Reports;
+            ResetNotificationService.Update(reports);
             App.Current.SetTrayUsage(reports);
             App.Current.SetTrayStatus(UsageFormatter.TrayStatus(reports, TimeZoneInfo.Local, CultureInfo.CurrentCulture));
         }
