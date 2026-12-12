@@ -120,18 +120,36 @@ public sealed class TrayBarsIconTests
     [TestMethod]
     public void CollapsedCardsRoundTripAndToggleIndependently()
     {
-        string session = CollapsedCardSelection.KeyOf(
+        string session = UsageCardSelection.KeyOf(
             UsageProvider.Claude, new UsageLimit(UsageLimitKind.Session, 10, null));
-        string premium = CollapsedCardSelection.KeyOf(
+        string premium = UsageCardSelection.KeyOf(
             UsageProvider.Copilot, new UsageLimit(UsageLimitKind.Monthly, 20, null, "Premium requests"));
 
-        IReadOnlyList<string> collapsed = CollapsedCardSelection.Set([], session, true);
-        collapsed = CollapsedCardSelection.Set(collapsed, premium, true);
+        IReadOnlyList<string> collapsed = UsageCardSelection.Set([], session, true);
+        collapsed = UsageCardSelection.Set(collapsed, premium, true);
         CollectionAssert.AreEqual(
             collapsed.ToArray(),
-            CollapsedCardSelection.Parse(CollapsedCardSelection.Format(collapsed)).ToArray());
+            UsageCardSelection.Parse(UsageCardSelection.Format(collapsed)).ToArray());
 
-        collapsed = CollapsedCardSelection.Set(collapsed, session, false);
+        collapsed = UsageCardSelection.Set(collapsed, session, false);
         CollectionAssert.AreEqual(new[] { premium }, collapsed.ToArray());
+    }
+
+    [TestMethod]
+    public void CardKeyStaysStableAsUsageAndResetTimeChange()
+    {
+        UsageLimit original = new(
+            UsageLimitKind.Session,
+            42,
+            DateTimeOffset.Parse("2026-12-02T18:00:00Z"));
+        UsageLimit refreshed = original with
+        {
+            Percent = 0,
+            ResetsAt = DateTimeOffset.Parse("2026-12-02T23:00:00Z"),
+        };
+
+        Assert.AreEqual(
+            UsageCardSelection.KeyOf(UsageProvider.Claude, original),
+            UsageCardSelection.KeyOf(UsageProvider.Claude, refreshed));
     }
 }

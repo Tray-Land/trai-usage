@@ -1,7 +1,7 @@
 namespace TraiUsage.Usage;
 
-/// <summary>Stable keys and storage format for collapsed usage cards.</summary>
-internal static class CollapsedCardSelection
+/// <summary>Stable keys and storage format for per-card settings.</summary>
+internal static class UsageCardSelection
 {
     public static string KeyOf(UsageProvider provider, UsageLimit limit) =>
         string.Join(':', provider, limit.Kind, Uri.EscapeDataString(limit.Model ?? string.Empty));
@@ -11,14 +11,14 @@ internal static class CollapsedCardSelection
             ? Array.Empty<string>()
             : [.. stored.Split('|', StringSplitOptions.RemoveEmptyEntries).Distinct()];
 
-    public static string Format(IEnumerable<string> collapsed) =>
-        collapsed.Any() ? string.Join('|', collapsed) : string.Empty;
+    public static string Format(IEnumerable<string> cards) =>
+        cards.Any() ? string.Join('|', cards) : string.Empty;
 
     public static IReadOnlyList<string> Set(
-        IReadOnlyCollection<string> collapsed,
+        IReadOnlyCollection<string> cards,
         string key,
-        bool isCollapsed) =>
-        isCollapsed
-            ? collapsed.Append(key).Distinct().ToArray()
-            : collapsed.Where(value => value != key).ToArray();
+        bool selected) =>
+        selected
+            ? cards.Append(key).Distinct().ToArray()
+            : cards.Where(value => value != key).ToArray();
 }
