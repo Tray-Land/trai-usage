@@ -55,13 +55,43 @@ public sealed class UsageFormatterTests
         UsagePace full = UsagePace.For(new UsageLimit(UsageLimitKind.Session, 100, Now.AddMinutes(90)), Now);
         UsagePace idle = UsagePace.For(new UsageLimit(UsageLimitKind.Session, 0, null), Now);
 
-        Assert.AreEqual("2 hr 30 min left", UsageFormatter.TimeLeft(onTrack));
+        Assert.AreEqual("2 hr 30 min left (2:30 PM)",
+            UsageFormatter.TimeLeft(onTrack, Now.AddHours(2.5), Now,TimeZoneInfo.Utc, EnUs));
         Assert.AreEqual("On pace for 40%", UsageFormatter.Pace(onTrack));
         Assert.AreEqual("est. limit in 1 hr", UsageFormatter.Pace(runsOut));
-        Assert.AreEqual("Resets in 1 hr 30 min", UsageFormatter.TimeLeft(full));
+        Assert.AreEqual("Resets in 1 hr 30 min (1:30 PM)",
+            UsageFormatter.TimeLeft(full, Now.AddMinutes(90), Now,TimeZoneInfo.Utc, EnUs));
         Assert.AreEqual("Limit reached", UsageFormatter.Pace(full));
-        Assert.AreEqual("Starts with your next message", UsageFormatter.TimeLeft(idle));
+        Assert.AreEqual("Starts with your next message", UsageFormatter.TimeLeft(idle, null, Now,TimeZoneInfo.Utc, EnUs));
         Assert.AreEqual(string.Empty, UsageFormatter.Pace(idle));
+    }
+
+    [TestMethod]
+    [DataRow(599, "9 hr 59 min left (9:59 PM)")]
+    [DataRow(600, "10 hr left")]
+    [DataRow((36 * 60) - 1, "1 day 11 hr left", DisplayName = "Just under 36 hours")]
+    [DataRow(36 * 60, "Resets early Monday")]
+    [DataRow(45 * 60, "Resets Monday morning")]
+    [DataRow(48 * 60, "Resets Monday afternoon")]
+    [DataRow(53 * 60, "Resets Monday evening")]
+    [DataRow(57 * 60, "Resets Monday night")]
+    [DataRow((7 * 24 * 60) - 60, "6 days 23 hr left", DisplayName = "Same weekday next week")]
+    public void TimeLeftGetsMorePreciseAsTheResetGetsCloser(int minutes, string expected)
+    {
+        DateTimeOffset resetsAt = Now.AddMinutes(minutes);
+        UsagePace pace = UsagePace.For(new UsageLimit(UsageLimitKind.Weekly, 10, resetsAt), Now);
+
+        Assert.AreEqual(expected, UsageFormatter.TimeLeft(pace, resetsAt, Now, TimeZoneInfo.Utc, EnUs));
+    }
+
+    [TestMethod]
+    public void TimeLeftNamesTheDayWhenTheLimitIsReached()
+    {
+        DateTimeOffset resetsAt = Now.AddHours(45);
+        UsagePace pace = UsagePace.For(new UsageLimit(UsageLimitKind.Weekly, 100, resetsAt), Now);
+
+        Assert.AreEqual("Resets Monday morning",
+            UsageFormatter.TimeLeft(pace, resetsAt, Now, TimeZoneInfo.Utc, EnUs));
     }
 
     [TestMethod]

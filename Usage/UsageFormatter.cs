@@ -5,6 +5,12 @@ namespace TraiUsage.Usage;
 /// <summary>Text for the flyout cards and the tray tooltip. Sentence case, no exclamation marks.</summary>
 internal static class UsageFormatter
 {
+    /// <summary>Countdowns shorter than this also say the time they end.</summary>
+    private static readonly TimeSpan ExactTimeThreshold = TimeSpan.FromHours(10);
+
+    /// <summary>From this far out, the day and part of day replace the countdown.</summary>
+    private static readonly TimeSpan DayOnlyThreshold = TimeSpan.FromHours(36);
+
     public static string Percent(double percent)
     {
         if (percent > 0 && percent < 0.5)
@@ -72,13 +78,45 @@ internal static class UsageFormatter
             : local.ToString("M", culture);
     }
 
-    /// <summary>The left side of a card's last line: how long the window has to run.</summary>
-    public static string TimeLeft(UsagePace pace) => pace.State switch
+    /// <summary>
+    /// The left side of a card's last line: when the window ends, more precisely as it gets closer.
+    /// "Resets Thursday morning" from 36 hours out, then "20 hr left", then under 10 hours
+    /// "2 hr 30 min left (3:00 PM)". A week or more out a weekday would be ambiguous, so that
+    /// stays a countdown.
+    /// </summary>
+    public static string TimeLeft(
+        UsagePace pace, DateTimeOffset? resetsAt, DateTimeOffset now, TimeZoneInfo zone, CultureInfo culture)
     {
-        PaceState.Idle => "Starts with your next message",
-        PaceState.LimitReached => $"Resets in {Duration(pace.TimeLeft)}",
-        _ => $"{Duration(pace.TimeLeft)} left",
-    };
+        if (pace.State == PaceState.Idle || resetsAt is not { } at)
+        {
+            return "Starts with your next message";
+        }
+
+        DateTime local = TimeZoneInfo.ConvertTime(at, zone).DateTime;
+        DateTime today = TimeZoneInfo.ConvertTime(now, zone).Date;
+        if (pace.TimeLeft >= DayOnlyThreshold && local.Date < today.AddDays(7))
+        {
+            return $"Resets {DayAndPart(local, culture)}";
+        }
+
+        string duration = Duration(pace.TimeLeft);
+        string text = pace.State == PaceState.LimitReached ? $"Resets in {duration}" : $"{duration} left";
+        return pace.TimeLeft < ExactTimeThreshold ? $"{text} ({local.ToString("t", culture)})" : text;
+    }
+
+    // Before 5 AM is "early Thursday": "Thursday night" would read as the end of that day.
+    private static string DayAndPart(DateTime local, CultureInfo culture)
+    {
+        string day = local.ToString("dddd", culture);
+        return local.Hour switch
+        {
+            < 5 => $"early {day}",
+            < 12 => $"{day} morning",
+            < 17 => $"{day} afternoon",
+            < 21 => $"{day} evening",
+            _ => $"{day} night",
+        };
+    }
 
     /// <summary>The right side of a card's last line: where the rate so far leads.</summary>
     public static string Pace(UsagePace pace) => pace.State switch

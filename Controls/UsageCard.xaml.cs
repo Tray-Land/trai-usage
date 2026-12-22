@@ -52,7 +52,7 @@ public sealed partial class UsageCard : UserControl
         _timeFraction = pace.ElapsedFraction;
         UpdateBars();
 
-        TimeLeftText.Text = UsageFormatter.TimeLeft(pace);
+        TimeLeftText.Text = UsageFormatter.TimeLeft(pace, limit.ResetsAt, now, TimeZoneInfo.Local, culture);
         PaceText.Text = UsageFormatter.Pace(pace);
         VisualStateManager.GoToState(this, pace.Severity.ToString(), useTransitions: false);
         RenderCollapsedState();
